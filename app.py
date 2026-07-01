@@ -15,7 +15,7 @@ from database import engine
 import models
 
 # Import router dari masing-masing modul fitur
-from routers import auth, profile
+from routers import auth, profile, dashboard
 
 # ── SETUP APLIKASI ─────────────────────────────────────────
 # FastAPI() membuat instance aplikasi web kita
@@ -34,10 +34,11 @@ models.Base.metadata.create_all(bind=engine)
 # http://localhost:8000/static/uploads/foto.jpg → baca file static/uploads/foto.jpg
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-# Gabungkan router auth dan profile ke aplikasi utama.
-# Semua endpoint di auth.py dan profile.py akan tersedia di app ini.
+# Gabungkan router auth, profile, dan dashboard ke aplikasi utama.
+# Semua endpoint di auth.py, profile.py, dan dashboard.py akan tersedia di app ini.
 app.include_router(auth.router)
 app.include_router(profile.router)
+app.include_router(dashboard.router)
 
 
 # ── HALAMAN UTAMA ──────────────────────────────────────────

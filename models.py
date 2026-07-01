@@ -5,7 +5,9 @@
 # kita tulis class Python, SQLAlchemy yang urus SQL-nya.
 # ============================================================
 
-from sqlalchemy import Column, Integer, String
+from datetime import datetime
+from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey
+from sqlalchemy.orm import relationship
 from database import Base
 
 # Class User merepresentasikan tabel bernama "users" di database.
@@ -37,3 +39,30 @@ class User(Base):
 
     # Nama file foto profil. Kosong kalau belum upload.
     photo = Column(String, nullable=True)
+
+    # Hubungan satu user bisa punya banyak posting/catatan.
+    posts = relationship("Post", back_populates="user", cascade="all, delete-orphan")
+
+
+# Class Post merepresentasikan tabel bernama "posts".
+# Tabel ini digunakan untuk menyimpan catatan/utas beserta gambar.
+class Post(Base):
+    __tablename__ = "posts"
+
+    # id unik untuk setiap postingan
+    id = Column(Integer, primary_key=True, index=True)
+
+    # user_id menghubungkan posting ke user pemiliknya
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+
+    # isi tulisan postingan, boleh kosong jika hanya ada gambar
+    content = Column(Text, nullable=True)
+
+    # nama file gambar yang diupload, boleh kosong jika tidak ada gambar
+    image_path = Column(String, nullable=True)
+
+    # waktu pembuatan postingan, otomatis diisi saat data dibuat
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    # hubungan balik ke tabel user
+    user = relationship("User", back_populates="posts")

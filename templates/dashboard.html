@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="card card-wide" style="max-width: 780px;">
+    <h1>Dashboard</h1>
+    <p class="subtitle">Bagikan catatan atau utas Anda, lengkap dengan gambar.</p>
+
+    {% if created %}
+    <div class="alert alert-success">Catatan berhasil diunggah!</div>
+    {% endif %}
+
+    {% if error %}
+    <div class="alert alert-error">⚠️ {{ error }}</div>
+    {% endif %}
+
+    <div style="background:#f9fafb; border-radius:12px; padding:20px; margin-bottom:20px;">
+        <div class="section-title">Buat Catatan Baru</div>
+
+        <form action="/dashboard/{{ user.id }}" method="post" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="content">Tulis catatan atau utas</label>
+                <textarea name="content" id="content" rows="4"
+                          style="width:100%; padding:10px 14px; border:1.5px solid #ddd; border-radius:8px; resize:vertical; font-size:0.95rem;"
+                          placeholder="Apa yang ingin Anda bagikan?"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="photo">Tambahkan gambar (opsional)</label>
+                <input type="file" name="photo" id="photo" accept="image/*"
+                       style="width:100%; padding:8px; border:1.5px solid #ddd; border-radius:8px; font-size:0.9rem;">
+            </div>
+
+            <button type="submit" class="btn btn-primary">Unggah Catatan</button>
+        </form>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div class="section-title">Riwayat Catatan</div>
+        <a href="/profile/{{ user.id }}" style="color:#4f46e5; text-decoration:none; font-weight:600;">Lihat Profil</a>
+    </div>
+
+    {% if posts %}
+        {% for post in posts %}
+        <div style="background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:16px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <div style="font-size:0.85rem; color:#6b7280;">
+                    {{ post.created_at.strftime('%d %b %Y, %H:%M') }}
+                </div>
+                <form action="/dashboard/{{ user.id }}/delete-post/{{ post.id }}" method="post"
+                      onsubmit="return confirm('Yakin ingin menghapus catatan ini?')">
+                    <button type="submit" style="background:#ef4444; color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-size:0.85rem;">
+                        Hapus
+                    </button>
+                </form>
+            </div>
+            {% if post.content %}
+            <p style="margin-bottom:10px; color:#111827; line-height:1.6;">{{ post.content }}</p>
+            {% endif %}
+            {% if post.image_path %}
+            <img src="/static/uploads/{{ post.image_path }}"
+                 alt="Gambar postingan"
+                 style="width:100%; max-height:320px; object-fit:cover; border-radius:10px; border:1px solid #e5e7eb;">
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <div style="background:#f9fafb; border-radius:10px; padding:16px; text-align:center; color:#6b7280;">
+            Belum ada catatan. Silakan buat postingan pertama Anda.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
